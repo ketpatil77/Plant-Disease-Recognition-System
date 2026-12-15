@@ -5,7 +5,7 @@
 Before running the application, ensure:
 
 - [ ] Windows 10 or 11 system
-- [ ] Python 3.8+ installed and in PATH (`python --version` in cmd should work)
+- [ ] Python 3.11 installed and in PATH (`python --version` in cmd should work)
 - [ ] No existing Flask process on port 5000 (`netstat -ano | findstr :5000` returns nothing)
 - [ ] At least 500MB free disk space
 - [ ] All files from this archive present
@@ -22,7 +22,7 @@ python -c "import sys; print(sys.executable)"
 # Shows full path to Python executable
 ```
 
-**Expected Result**: Python version 3.8 or higher, valid path returned
+**Expected Result**: Python 3.11, valid path returned
 
 ### 1.2 Verify Project Structure
 ```bash
@@ -49,15 +49,19 @@ templates/
 static/
 ```
 
-**Critical**: If `models/plant_disease_model_1_latest.pt` is missing, the application will not start.
+**Important**: The Flask UI can start without a usable checkpoint, but inference will be unavailable.
 
 ### 1.3 Check Model File
+
 ```bash
-# List model file with size
-dir models\plant_disease_model_1_latest.pt /v
+python scripts/check_checkpoint.py
 ```
 
-**Expected Result**: File exists, size typically 15-30MB for CNN model
+**Expected result**: The checkpoint is readable and not an LFS pointer. The
+bundled file is about **201 MiB** (210,409,423 bytes). If you only have a pointer,
+follow the [Git LFS setup in the README](README.md#run-locally), or set
+`MODEL_PATH` to a trusted local compatible checkpoint. This check does not
+load the model; verify that separately at `/api/health` in Step 3.
 
 ## Step 2: Automated Startup Test
 
@@ -140,7 +144,7 @@ Navigate to: `http://localhost:5000/`
 **Expected Result**:
 - Image displays in preview
 - Disease name shows (e.g., "Tomato___Late_blight")
-- Confidence percentage displays (90-99% is typical)
+- Confidence percentage displays; this is a score for one prediction, not measured accuracy
 - Disease information (description, remedies) shows
 - Can click to view detailed disease library
 
