@@ -38,16 +38,21 @@ Plant-Disease-Recognition-System/
 
 ## Run Locally
 
-Requirements:
-
-- Python 3
-- Model file at `models/plant_disease_model_1_latest.pt`
-
-Install dependencies:
+Use Python 3.11 (the version used by CI) and Git LFS for the bundled
+checkpoint. From a Git clone:
 
 ```bash
-pip install -r requirements.txt
+git lfs install
+git lfs pull --include="models/plant_disease_model_1_latest.pt"
+python scripts/check_checkpoint.py
+python -m pip install -r requirements.txt
 ```
+
+The checkpoint is about **201 MiB** (210,409,423 bytes). GitHub's Download ZIP
+includes only the small LFS pointer by default; the repository's archive
+settings determine whether it also contains the weights. If the preflight
+reports a pointer, use a Git clone with LFS or set `MODEL_PATH` to a trusted
+local compatible checkpoint. The app itself does not download weights.
 
 Start app:
 
@@ -66,6 +71,10 @@ Default local URL:
 ```text
 http://127.0.0.1:5000
 ```
+
+After starting, open [the local health endpoint](http://127.0.0.1:5000/api/health).
+Inference is ready when `ok` is `true` and `startup_error` is `null`. The
+preflight checks the local file, not PyTorch compatibility or model accuracy.
 
 ## Product Value
 
